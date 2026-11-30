@@ -51,6 +51,7 @@
     border: 1px solid var(--line); color: var(--dim); white-space: nowrap; }
   .chip.when { color: var(--text); font-weight: 600; }
   .chip.out { color: var(--key); border-color: rgba(70,196,106,.45); }
+  .chip.nz { color: #7fd3ff; border-color: rgba(127,211,255,.45); font-weight: 600; }
   .chip.early { color: var(--early); border-color: rgba(240,180,41,.45); }
   .chip.key { color: var(--key); border-color: rgba(70,196,106,.45); }
   .chip.req { color: var(--req); border-color: rgba(240,180,41,.45); }
@@ -133,8 +134,20 @@ function whenChip(g) {
   const left = d >= 1 ? `${d}d ${h % 24}h` : h >= 1 ? `${h}h ${Math.floor(ms / 60000) % 60}m` : `${Math.floor(ms / 60000)}m`;
   return `<span class="chip when">⏳ ${left}</span><span class="chip">${hhmm}</span>`;
 }
+function nzChip(g) {
+  if (!g.nz || !g.d || new Date(g.d) <= Date.now()) return "";
+  const t = new Date(g.nz.d), ms = t - Date.now();
+  const wd = t.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
+  const when = `${wd} ${t.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })} ${t.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
+  let left = "liberado";
+  if (ms > 0) {
+    const mins = Math.floor(ms / 60000), d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60);
+    left = "faltam " + (d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${mins % 60}m` : `${mins}m`);
+  }
+  return `<span class="chip nz">🇳🇿 ${when} · ${left}${g.nz.x ? " (estimado)" : ""}</span>`;
+}
 function card(g) {
-  const chips = [whenChip(g)];
+  const chips = [whenChip(g), nzChip(g)];
   if (g.e) chips.push(`<span class="chip early">⚡ ${esc(g.e.label)}</span>`);
   for (const p of g.p || []) chips.push(`<span class="chip">${esc(p)}</span>`);
   // a <span>, not an <a>: the card itself is a link, and a link inside a
