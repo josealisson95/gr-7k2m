@@ -135,7 +135,7 @@ function whenChip(g) {
   return `<span class="chip when">⏳ ${left}</span><span class="chip">${hhmm}</span>`;
 }
 function nzChip(g) {
-  if (!g.nz || !g.d || new Date(g.d) <= Date.now()) return "";
+  if (!g.nz || new Date(g.nz.b || g.d) <= Date.now()) return "";
   const t = new Date(g.nz.d), ms = t - Date.now();
   const wd = t.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
   const when = `${wd} ${t.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })} ${t.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
